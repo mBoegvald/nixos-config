@@ -8,6 +8,7 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./hosts.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
@@ -94,19 +95,24 @@
   # You can use https://search.nixos.org/ to find more packages (and options).
    environment.systemPackages = with pkgs; [
      # basics
-     git neovim wget curl unzip ripgrep fd gcc gnumake nodejs comma
+     git neovim wget curl unzip ripgrep fd gcc gnumake nodejs comma yarn
 
      # work
      python3 poetry ruff
-     kubectl k9s kubelogin kubernetes-helm azure-cli google-cloud-sdk
-     claude-code
+     kubectl k9s kubelogin kubernetes-helm azure-cli google-cloud-sdk pkgs.xorg.xauth
+     claude-code gnome-terminal wezterm
 
      # etc
-     discord spotify
+     discord spotify libreoffice thunderbird
+     tree-sitter
    ];
    environment.gnome.excludePackages = with pkgs; [
-     epiphany geary gnome-tour gnome-music totem
+     epiphany geary totem
+     gnome-tour gnome-music gnome-console
    ];
+	
+   fonts.packages = with pkgs; [ nerd-fonts.symbols-only ];
+   fonts.fontconfig.defaultFonts.monospace = [ "Adwaita Mono" "Symbols Nerd Font Mono" ];
 
    programs.fish.enable = true;
    programs.starship.enable = true;
@@ -114,6 +120,8 @@
    virtualisation.docker.enable = true;
    programs.nix-index.enable = true;
    programs.command-not-found.enable = false;
+   programs.ssh.setXAuthLocation = true;
+   programs.nix-ld.enable = true;
 
    nix.settings.experimental-features = [ "nix-command" "flakes" ];
    nix.gc = {
